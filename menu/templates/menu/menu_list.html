@@ -1,0 +1,63 @@
+{% extends "menu/base.html" %}
+
+{% block title %}Меню — Restoranchik{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container text-center">
+    <h1 class="display-6 fw-normal mb-2">
+      {% if selected_category %}{{ selected_category.name }}{% else %}Наше меню{% endif %}
+    </h1>
+    {% if selected_category and selected_category.time_hint %}
+      <div class="text-muted small mb-2">{{ selected_category.time_hint }}</div>
+    {% endif %}
+    <p class="text-muted mx-auto mb-0" style="max-width: 580px;">
+      {% if selected_category and selected_category.description %}
+        {{ selected_category.description }}
+      {% else %}
+        Свежие блюда, закуски, десерты и напитки — выберите категорию или посмотрите всё меню.
+      {% endif %}
+    </p>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <a href="{% url 'menu:menu_list' %}"
+         class="category-pill {% if not selected_category %}active{% endif %}">
+        Все блюда
+      </a>
+      {% for cat in categories %}
+        <a href="?category={{ cat.slug }}"
+           class="category-pill {% if selected_category and selected_category.slug == cat.slug %}active{% endif %}">
+          {{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+      {% for dish in dishes %}
+        <div class="col">
+          <div class="dish-card h-100">
+            {% if dish.image %}
+              <img src="{{ dish.image.url }}" alt="{{ dish.name }}" class="w-100 mb-2">
+            {% else %}
+              <div class="dish-placeholder mb-2">Нет фото</div>
+            {% endif %}
+            <div class="fw-medium">{{ dish.name }}</div>
+            <div class="text-muted small">{{ dish.price }} грн</div>
+            {% if dish.weight %}
+              <div class="text-muted small">{{ dish.weight }}</div>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+          В этой категории пока нет доступных блюд.
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

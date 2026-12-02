@@ -1,0 +1,163 @@
+{% extends "menu/base.html" %}
+
+{% block title %}Забронировать стол — Restoranchik{% endblock %}
+
+{% block content %}
+<style>
+  .step-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background-color: var(--accent);
+    color: #fff;
+  }
+  .guest-box {
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    background: #fff;
+  }
+  .guest-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  .guest-btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .time-slot-label {
+    border: 1px solid #d9d9d9;
+    border-radius: 999px;
+    padding: 0.45rem 1.1rem;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  input[type="radio"]:checked + .time-slot-label {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+</style>
+
+<section class="py-5">
+  <div class="container" style="max-width: 720px;">
+    <div class="text-center mb-4">
+      <h1 class="display-6 fw-normal mb-2">Забронировать стол</h1>
+      <p class="text-muted">
+        Присоединяйтесь к нам в Restoranchik и выберите удобное время для визита.
+      </p>
+    </div>
+
+    <form method="post" class="mt-4">
+      {% csrf_token %}
+
+      <!-- Шаг 1 -->
+      <div class="mb-4 pb-3 border-bottom">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="step-badge">1</span>
+          <span class="fw-medium">Дата и гости</span>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small text-muted">Дата</label>
+            {{ form.reservation_date }}
+            {% if form.reservation_date.errors %}
+              <div class="text-danger small mt-1">{{ form.reservation_date.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small text-muted">Гости</label>
+            <div class="guest-box">
+              <button type="button" class="guest-btn" onclick="changeGuests(-1)">−</button>
+              {{ form.guests_count }}
+              <button type="button" class="guest-btn" onclick="changeGuests(1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Шаг 2 -->
+      <div class="mb-4 pb-3 border-bottom">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="step-badge">2</span>
+          <span class="fw-medium">Время</span>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          {% for radio in form.reservation_time %}
+            <div>
+              <input type="radio"
+                     class="d-none"
+                     name="{{ form.reservation_time.name }}"
+                     id="{{ radio.id_for_label }}"
+                     value="{{ radio.data.value }}"
+                     {% if radio.data.selected %}checked{% endif %}>
+              <label for="{{ radio.id_for_label }}" class="time-slot-label">
+                {{ radio.choice_label }}
+              </label>
+            </div>
+          {% endfor %}
+        </div>
+        {% if form.reservation_time.errors %}
+          <div class="text-danger small mt-2">Выберите удобное время визита.</div>
+        {% endif %}
+      </div>
+
+      <!-- Шаг 3 -->
+      <div class="mb-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="step-badge">3</span>
+          <span class="fw-medium">Ваши данные</span>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            {{ form.guest_name }}
+          </div>
+          <div class="col-md-6">
+            {{ form.guest_phone }}
+          </div>
+          <div class="col-12">
+            {{ form.guest_email }}
+          </div>
+          <div class="col-12">
+            {{ form.comment }}
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <button type="submit" class="btn btn-accent btn-lg px-5">
+          Подтвердить бронь
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  function changeGuests(delta) {
+    const input = document.getElementById("id_guests_count");
+    let current = parseInt(input.value || "2", 10);
+    let next = current + delta;
+    if (next >= 1 && next <= 20) {
+      input.value = next;
+    }
+  }
+</script>
+{% endblock %}
