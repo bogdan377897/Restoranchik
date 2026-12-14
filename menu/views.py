@@ -2,6 +2,19 @@ from django.shortcuts import get_object_or_404, render
 from .models import Category, Dish
 
 
+def home_view(request):
+    categories = Category.objects.filter(is_active=True)
+    featured_dishes = Dish.objects.filter(is_available=True).select_related("category")[:6]
+    return render(
+        request,
+        "menu/home.html",
+        {
+            "categories": categories,
+            "featured_dishes": featured_dishes,
+        },
+    )
+
+
 def menu_list(request):
     categories = Category.objects.filter(is_active=True)
     selected_category_slug = request.GET.get("category")

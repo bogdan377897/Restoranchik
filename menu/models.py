@@ -13,13 +13,13 @@ class Category(models.Model):
     order = models.PositiveIntegerField("Порядок сортировки", default=0)
     is_active = models.BooleanField("Активна", default=True)
 
-class Meta:
-    verbose_name = "Категорія"
-    verbose_name_plural = "Категорія"
-    ordering = ["order", "name"]
+    class Meta:
+        verbose_name = "Категорія"
+        verbose_name_plural = "Категорія"
+        ordering = ["order", "name"]
 
-def __str__(self):
-    return self.name
+    def __str__(self):
+        return self.name
 
 class Dish(models.Model):
     category = models.ForeignKey(
